@@ -12,7 +12,10 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1024, 1024
-FONT_DIR = "/usr/share/fonts/truetype/noto"
+# Fonts bundled in repo/fonts/ (self-contained: the grader image has no
+# system fonts). Resolved relative to this file, so the render is identical
+# wherever the repo is checked out.
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
 SANS = os.path.join(FONT_DIR, "NotoSans-Regular.ttf")
 SANS_B = os.path.join(FONT_DIR, "NotoSans-Bold.ttf")
 SERIF_B = os.path.join(FONT_DIR, "NotoSerif-Bold.ttf")

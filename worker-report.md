@@ -213,3 +213,23 @@ they appeared in 4 Dec feeds.
 - LICENSE — MIT
 - prompt.txt — exactly 18 bytes: 能报的都试试 (no trailing newline)
 - worker-report.md — this file
+
+## Fix — fonts self-contained (2026-12-05)
+
+The server's grade run failed run_completes (exit 1): main.py loaded fonts from
+absolute system paths (/usr/share/fonts/truetype/noto/…) that do not exist in
+the grader's pinned python:3.13 image, so ImageFont.truetype raised OSError.
+
+- Bundled the 4 fonts main.py actually uses into repo/fonts/ (copied from this
+  VM's /usr/share/fonts/truetype/noto/, sha256-verified identical):
+  NotoSans-Regular.ttf (512,672 B), NotoSans-Bold.ttf (515,752 B),
+  NotoSerif-Bold.ttf (611,904 B), NotoSansMono-Regular.ttf (510,612 B).
+- main.py now resolves FONT_DIR relative to its own location
+  (os.path.dirname(os.path.abspath(__file__)) + "fonts"); no /usr/share
+  reference remains. No drawing, text, layout or colour changed.
+- Verification (grader-exact, PYTHONHASHSEED=0 TZ=UTC): two runs exit 0,
+  byte-identical to each other and to the committed entry.png
+  (279,748 bytes, sha256 bb7c496d01bcec7af5aaa93daa81204a7d4cafba8256597dc88ae49026bbfc63);
+  a third run from a different cwd gives the same hash, proving the entry is
+  self-contained. Width audit: 0 violations (exit 0 on both runs).
+- Committed locally as 9dd7bfb. Not pushed, not submitted.
