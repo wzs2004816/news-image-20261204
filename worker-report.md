@@ -233,3 +233,34 @@ the grader's pinned python:3.13 image, so ImageFont.truetype raised OSError.
   a third run from a different cwd gives the same hash, proving the entry is
   self-contained. Width audit: 0 violations (exit 0 on both runs).
 - Committed locally as 9dd7bfb. Not pushed, not submitted.
+
+## Rewrite — pure-stdlib renderer (2026-12-05, fix for run_completes)
+
+- **Problem:** the server's grade run failed with exit 1 (`run_completes`).
+  `main.py` imported PIL (`from PIL import Image, ImageDraw, ImageFont`)
+  and the grader's pinned python:3.13 image has no Pillow installed, so
+  the import raised `ModuleNotFoundError`. Bundling the Noto .ttf files
+  fixed the missing-font symptom but not the missing-PIL cause.
+- **Fix:** `main.py` was rewritten from scratch using ONLY the Python
+  standard library (`hashlib`, `os`, `struct`, `sys`, `zlib`). No PIL,
+  no third-party imports, no `.ttf` files, no network, no clock, no
+  randomness. Text uses an embedded 5x7 bitmap font (hand-drawn glyphs
+  for printable ASCII); the PNG is encoded by hand (struct + zlib).
+  The `fonts/` folder stays in the repo unused; the new `main.py` does
+  not reference it.
+- **Content unchanged:** same 40 dated stories, 12 regions, 15 drawn
+  scenes (6 heroes + 9 small), same headlines/details/dates, same
+  poster structure (masthead + date-check box, title line, UTC timeline,
+  hero panels, region boxes, footer). The Riemann scene still carries
+  its true date: caption "AI proof of Riemann stirs $1m prize row
+  (20 Nov)".
+- **New image:** 1024x1024 PNG, **321,612 bytes**,
+  sha256 `b84f3eed2217a04466fe18ddfcb6e2234f3a9986b6cf75a312c331ac32167f0b`
+  (different bytes from the old PIL render, as expected — different
+  renderer, same content). In the 200-500 KB band.
+- **Verification:** grader-exact invocation twice from a different cwd
+  (`PYTHONHASHSEED=0 TZ=UTC MAKEFUN_OUTPUT_DIR=/tmp/out1|out2
+  python3 -P -s main.py`, run from /tmp): both exit 0, byte-identical,
+  width audit 0 violations. 512px thumbnail inspected: masthead, title,
+  hero line, checkbar, timeline, hero panels, small scenes, 25-row list
+  and footer all legible; all 15 scenes recognisable.
